@@ -1,0 +1,2 @@
+rootProject.name = "Iron Arc Launcher"
+include ':app'

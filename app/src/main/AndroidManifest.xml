@@ -22,5 +22,18 @@
             </intent-filter>
         </activity>
 
+        <receiver
+            android:name=".AuraClockWidgetProvider"
+            android:exported="true"
+            android:label="Aura Digital Clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/aura_clock_widget_info" />
+        </receiver>
+
     </application>
 </manifest>
+

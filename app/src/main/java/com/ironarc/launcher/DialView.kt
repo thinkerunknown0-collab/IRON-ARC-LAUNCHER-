@@ -41,7 +41,6 @@ class DialView(
     private var pulsePhase = 0f
     private var lastFrameMs = System.currentTimeMillis()
 
-    // Cached layout coordinates
     private var cx = 0f
     private var cy = 0f
     private var coreRadius = 180f
@@ -49,11 +48,14 @@ class DialView(
     private var flashBtnRect = RectF()
     private var solutionBtnRect = RectF()
 
-    // Reusable paints
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ringRect = RectF()
     private val path = Path()
+
+    private fun withAlpha(color: Int, alpha: Int): Int {
+        return Color.argb(alpha.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
+    }
 
     private val gestureDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent): Boolean = true
@@ -149,7 +151,6 @@ class DialView(
 
         val topY = height * 0.12f
 
-        // 3D Extruded Time
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         textPaint.textSize = min(width, height) * 0.14f
@@ -167,7 +168,6 @@ class DialView(
         textPaint.color = Color.WHITE
         canvas.drawText(timeStr, cx, topY, textPaint)
 
-        // Glowing Seconds Bar
         val barY = topY + height * 0.028f
         val barHalfW = width * 0.30f
         val startX = cx - barHalfW
@@ -195,7 +195,6 @@ class DialView(
         paint.color = coreColor
         canvas.drawCircle(dotX, barY, 7f, paint)
 
-        // Date
         textPaint.textSize = min(width, height) * 0.036f
         textPaint.style = Paint.Style.FILL
         textPaint.color = Color.argb(190, 0, 0, 0)
@@ -203,13 +202,11 @@ class DialView(
         textPaint.color = Color.WHITE
         canvas.drawText(dateStr, cx, barY + height * 0.042f, textPaint)
 
-        // Top-Left: Active Theme Badge
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.textSize = min(width, height) * 0.028f
         textPaint.color = primary
         canvas.drawText(config.currentTheme.displayName.uppercase(Locale.ROOT), width * 0.05f, height * 0.045f, textPaint)
 
-        // Top-Right: Battery & RAM Telemetry
         val batPct = getBatteryPercent()
         val ramPct = getRamUsagePercent()
         textPaint.textAlign = Paint.Align.RIGHT
@@ -222,7 +219,6 @@ class DialView(
         val midR = coreRadius * 0.96f
         val innerR = coreRadius * 0.76f
 
-        // 3D Drop Shadow behind chassis
         paint.style = Paint.Style.FILL
         paint.shader = RadialGradient(
             cx, cy + 10f, outerR * 1.15f,
@@ -233,7 +229,6 @@ class DialView(
         canvas.drawCircle(cx, cy + 10f, outerR * 1.15f, paint)
         paint.shader = null
 
-        // Outer Metallic Bevel Ring
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = coreRadius * 0.085f
         paint.shader = LinearGradient(
@@ -245,7 +240,6 @@ class DialView(
         canvas.drawCircle(cx, cy, outerR, paint)
         paint.shader = null
 
-        // Rotating Outer Segmented Neon Arcs
         canvas.save()
         canvas.rotate(outerAngle, cx, cy)
         ringRect.set(cx - midR, cy - midR, cx + midR, cy + midR)
@@ -264,7 +258,6 @@ class DialView(
         }
         canvas.restore()
 
-        // Counter-Rotating Inner Mechanical Ticks
         canvas.save()
         canvas.rotate(innerAngle, cx, cy)
         ringRect.set(cx - innerR, cy - innerR, cx + innerR, cy + innerR)
@@ -281,7 +274,6 @@ class DialView(
         val r = coreRadius * 0.62f
         val pulse = 1f + 0.04f * sin(pulsePhase)
 
-        // Core ambient 3D glow
         paint.style = Paint.Style.FILL
         paint.shader = RadialGradient(
             cx, cy, r * 1.3f * pulse,
@@ -292,7 +284,6 @@ class DialView(
         canvas.drawCircle(cx, cy, r * 1.3f * pulse, paint)
         paint.shader = null
 
-        // Dark metallic core plate
         paint.shader = RadialGradient(
             cx - r * 0.25f, cy - r * 0.25f, r,
             intArrayOf(metal, Color.argb(235, 12, 15, 18)),
@@ -313,7 +304,6 @@ class DialView(
     }
 
     private fun drawDoomCrest(canvas: Canvas, r: Float, primary: Int, coreColor: Int) {
-        // Armored Hexagonal Doom Shield
         path.reset()
         for (i in 0 until 6) {
             val rad = Math.toRadians((i * 60 - 90).toDouble())
@@ -327,7 +317,6 @@ class DialView(
         paint.color = primary
         canvas.drawPath(path, paint)
 
-        // Glowing Doom Eyes / Visor Slits
         paint.style = Paint.Style.FILL
         paint.color = coreColor
         val eyeY = cy - r * 0.12f
@@ -345,7 +334,6 @@ class DialView(
         path.close()
         canvas.drawPath(path, paint)
 
-        // Metallic faceplate grill
         paint.strokeWidth = 4f
         paint.color = withAlpha(primary, 180)
         for (i in -2..2) {
@@ -377,11 +365,9 @@ class DialView(
     private fun drawSpiderEmblem(canvas: Canvas, r: Float, primary: Int, coreColor: Int) {
         paint.style = Paint.Style.FILL
         paint.color = primary
-        // Body
         canvas.drawOval(cx - r * 0.14f, cy - r * 0.38f, cx + r * 0.14f, cy - r * 0.05f, paint)
         canvas.drawOval(cx - r * 0.20f, cy - r * 0.05f, cx + r * 0.20f, cy + r * 0.48f, paint)
 
-        // 8 Sharp Legs
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 6f
         paint.color = coreColor
@@ -392,10 +378,8 @@ class DialView(
             val my = (r * 0.55f * sin(rad)).toFloat()
             val ex = (r * 0.92f * cos(rad)).toFloat()
             val ey = (r * 0.98f * sin(rad)).toFloat()
-            // Right leg
             canvas.drawLine(cx + r * 0.12f, cy, cx + mx, cy + my, paint)
             canvas.drawLine(cx + mx, cy + my, cx + ex, cy + ey, paint)
-            // Left leg
             canvas.drawLine(cx - r * 0.12f, cy, cx - mx, cy + my, paint)
             canvas.drawLine(cx - mx, cy + my, cx - ex, cy + ey, paint)
         }
@@ -412,7 +396,6 @@ class DialView(
         paint.color = Color.parseColor("#1565C0")
         canvas.drawCircle(cx, cy, r * 0.38f, paint)
 
-        // 5-Point Metallic Star
         path.reset()
         val starR = r * 0.34f
         val innerR = starR * 0.42f
@@ -429,7 +412,6 @@ class DialView(
     }
 
     private fun drawIronManTriangle(canvas: Canvas, r: Float, primary: Int, coreColor: Int) {
-        // Inverted Mark VI Triangle
         path.reset()
         path.moveTo(cx - r * 0.88f, cy - r * 0.52f)
         path.lineTo(cx + r * 0.88f, cy - r * 0.52f)
@@ -488,7 +470,6 @@ class DialView(
     }
 
     private fun drawBottomControls(canvas: Canvas, primary: Int, metal: Int) {
-        // 1. Bottom-Left: App Drawer Button (3x3 Dots)
         drawRoundHudButton(canvas, drawerBtnRect, primary, metal, false)
         val dCx = drawerBtnRect.centerX()
         val dCy = drawerBtnRect.centerY()
@@ -501,7 +482,6 @@ class DialView(
             }
         }
 
-        // 2. Bottom-Right: Flashlight Toggle Button
         drawRoundHudButton(canvas, flashBtnRect, primary, metal, flashlightOn)
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.textSize = flashBtnRect.width() * 0.30f
@@ -509,7 +489,6 @@ class DialView(
         textPaint.color = if (flashlightOn) Color.BLACK else primary
         canvas.drawText(if (flashlightOn) "ON" else "TORCH", flashBtnRect.centerX(), flashBtnRect.centerY() + 10f, textPaint)
 
-        // 3. Bottom-Center: SOLUTION Status Pill
         paint.style = Paint.Style.FILL
         paint.color = Color.argb(180, 12, 16, 20)
         canvas.drawRoundRect(solutionBtnRect, 40f, 40f, paint)
@@ -530,4 +509,28 @@ class DialView(
     private fun drawRoundHudButton(canvas: Canvas, rect: RectF, primary: Int, metal: Int, active: Boolean) {
         val r = rect.width() / 2f
         paint.style = Paint.Style.FILL
-        paint.color = if
+        paint.color = if (active) primary else withAlpha(metal, 210)
+        canvas.drawCircle(rect.centerX(), rect.centerY(), r, paint)
+
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 4f
+        paint.color = primary
+        canvas.drawCircle(rect.centerX(), rect.centerY(), r, paint)
+    }
+
+    private fun getBatteryPercent(): Int {
+        val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        return if (level >= 0 && scale > 0) (level * 100) / scale else 100
+    }
+
+        private fun getRamUsagePercent(): Int {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val info = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        if (info.totalMem <= 0L) return 0
+        val used = info.totalMem - info.availMem
+        return ((used * 100L) / info.totalMem).toInt().coerceIn(0, 100)
+    }
+}
